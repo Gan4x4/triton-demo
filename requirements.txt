@@ -1,0 +1,6 @@
+torch
+torchvision
+onnx # core
+onnxscript #essentiial in last PyTorch versions
+ipykernel # For Jupyter notebooks only
+tritonclient[http]

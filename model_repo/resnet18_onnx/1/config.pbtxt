@@ -1,0 +1,33 @@
+name: "resnet18_onnx"
+platform: "onnxruntime_onnx"
+max_batch_size: 32 # zero means “this model does not support batching in Triton”.
+
+input [
+  {
+    name: "INPUT_BATCH_OF_IMAGES"
+    data_type: TYPE_FP32 # https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/model_configuration.html#datatypes
+    dims: [ 3, 224, 224 ] # without batch dim
+  }
+]
+
+output [
+  {
+    name: "OUTPUT_BATCH_OF_PREDICTIONS"
+    data_type: TYPE_FP32
+    dims: [ 1000 ] # without batch dim
+  }
+]
+
+# KIND_CPU/KIND_GPU - select GPU or CPU
+# count - number of model instances
+
+instance_group [
+  { kind: KIND_GPU count: 10 }
+]
+
+dynamic_batching {
+  preferred_batch_size: [ 4, 8, 16, 32,256 ] # Allowed sizes
+  # How long to wait for data  if after delay we have only few samples (e.g. 1 or 2) batch can be smaller than 4
+  max_queue_delay_microseconds: 2000 #
+  
+}
